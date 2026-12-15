@@ -3,7 +3,8 @@
 Trước khi viết code, đọc ARCHITECTURE.md: cấu trúc thư mục, thiết kế dữ liệu và quy ước code nằm ở đó.
 
 - Kiểu dữ liệu lấy từ src/types/index.ts, không tự tạo kiểu mới trùng lặp.
-- Firebase: dùng getDb() và getFirebaseAuth() từ src/lib/firebase.ts; người dùng hiện tại lấy bằng useAuth() từ src/lib/auth-context.tsx.
+- Đọc/ghi dữ liệu qua src/lib/store.ts (useUserCollection, addItem, updateItem, removeItems); người dùng hiện tại lấy bằng useAuth() từ src/lib/auth-context.tsx.
+- Ngày hôm nay lấy bằng useToday() (src/lib/use-today.ts), không gọi new Date() khi render.
 - Truy vấn dữ liệu cá nhân luôn lọc theo userId của người dùng hiện tại.
 - Không dùng Firebase Storage hay Cloud Functions.
 - Gọi AI chỉ qua src/app/api/ai/route.ts, không bao giờ đưa API key xuống trình duyệt.

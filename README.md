@@ -20,7 +20,8 @@ cp .env.example .env.local      # Windows: copy .env.example .env.local
 npm run dev
 ```
 
-Mở http://localhost:3000. Chưa điền `.env.local` thì trang đăng nhập sẽ báo "Chưa cấu hình Firebase".
+Mở http://localhost:3000. Chưa có `.env.local` thì trang đăng nhập hiện nút **Vào chế độ xem thử**:
+app dùng người dùng giả và dữ liệu mẫu lưu trong trình duyệt, đủ để làm giao diện trước khi có Firebase.
 
 ## Quy trình làm một tính năng
 
@@ -41,9 +42,9 @@ Không push thẳng vào `main`. Mỗi lần merge vào `main`, Vercel tự depl
 | --- | --- | --- |
 | Đăng nhập | `src/app/page.tsx` | TV1 |
 | Tổng quan | `src/app/(app)/dashboard` | TV4 |
-| Thời khóa biểu | `src/app/(app)/thoi-khoa-bieu` | TV1 |
+| Thời khóa biểu | `src/app/(app)/thoi-khoa-bieu` | TV1 (đã có bản đầu) |
 | Nhập thời khóa biểu bằng AI | `src/app/(app)/thoi-khoa-bieu/nhap` | TV2 + TV1 |
-| Môn học | `src/app/(app)/mon-hoc` | TV1 |
+| Môn học | `src/app/(app)/mon-hoc` | TV1 (đã có bản đầu, xem `docs/huong-dan-tv1.md`) |
 | Deadline | `src/app/(app)/deadline` | TV3 |
 | Ghi chú | `src/app/(app)/ghi-chu` | TV3 |
 | Trợ lý AI | `src/app/(app)/tro-ly-ai` + `src/app/api/ai` | TV2 |

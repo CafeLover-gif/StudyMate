@@ -16,6 +16,12 @@ export const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey && firebaseConfig.projectId,
 );
 
+// Chế độ xem thử: chỉ bật khi chạy `npm run dev` trên máy chưa có .env.local.
+// Khi đó app dùng người dùng giả và lưu dữ liệu trong trình duyệt (localStorage).
+// Trên Vercel (production) chế độ này luôn tắt.
+export const isDemoMode =
+  !isFirebaseConfigured && process.env.NODE_ENV === "development";
+
 let app: FirebaseApp | undefined;
 
 function getApp(): FirebaseApp {

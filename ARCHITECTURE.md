@@ -23,10 +23,15 @@ src/
       dashboard/ thoi-khoa-bieu/ thoi-khoa-bieu/nhap/ mon-hoc/ deadline/
       ghi-chu/ tro-ly-ai/ nhom/ thong-ke/ cai-dat/
     api/ai/route.ts       Gọi AI phía server
-  components/             Component dùng chung
+  components/             Component dùng chung (AuthGate, AppNav, Modal, Placeholder)
   lib/
-    firebase.ts           getFirebaseAuth(), getDb()
+    firebase.ts           getFirebaseAuth(), getDb(), isDemoMode
     auth-context.tsx      useAuth(): user, loading, signInWithGoogle, signOut
+    store.ts              useUserCollection(), addItem(), updateItem(), removeItems()
+    dates.ts              Xử lý ngày dạng "YYYY-MM-DD"
+    schedule.ts           Tính lịch thực tế từ sessions + sessionChanges
+    use-today.ts          useToday(): ngày hôm nay, chỉ tính trên trình duyệt
+    ui.ts                 Class Tailwind dùng chung, màu môn học
     nav.ts                Danh sách mục menu
   types/index.ts          Kiểu dữ liệu cho mọi collection
 firestore.rules           Quy tắc bảo mật Firestore
@@ -62,7 +67,10 @@ Ngày giờ dạng chuỗi (`"2026-12-15"`, `"07:00"`) cho lịch học; `Timest
 
 - TypeScript, không dùng `any`. Kiểu dữ liệu lấy từ `src/types`.
 - Component có state, hook, sự kiện click: thêm `"use client"` ở đầu file.
-- Lấy người dùng hiện tại: `const { user } = useAuth();`. Truy vấn luôn lọc `where("userId", "==", user.uid)`.
+- Lấy người dùng hiện tại: `const { user } = useAuth();`.
+- Đọc/ghi dữ liệu cá nhân qua `src/lib/store.ts` (`useUserCollection`, `addItem`...), không gọi Firestore trực tiếp trong màn hình. Store tự lọc theo `userId` và hỗ trợ chế độ xem thử.
+- Không gọi `new Date()` hay `todayStr()` trực tiếp khi render; dùng `useToday()`.
+- Layout phải luôn render `{children}` (yêu cầu của Next.js 16).
 - Giao diện bằng Tailwind. Chữ hiển thị bằng tiếng Việt.
 - Tên file, biến, hàm bằng tiếng Anh; comment tiếng Việt được.
 - Không đưa API key, mật khẩu vào code. Biến cho trình duyệt có tiền tố `NEXT_PUBLIC_`; key AI thì không.
