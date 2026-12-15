@@ -1,6 +1,6 @@
 # StudyMate
 
-Web app giúp sinh viên quản lý thời khóa biểu, deadline, ghi chú và ôn tập với AI.
+Web giúp sinh viên quản lý thời khóa biểu, deadline, ghi chú và ôn tập với AI.
 Project môn học của nhóm 5 sinh viên CSE năm nhất, thực hiện trong 4,5 tuần.
 
 - Kiến trúc, dữ liệu, quy ước: [ARCHITECTURE.md](ARCHITECTURE.md)
