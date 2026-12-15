@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Quy tắc bảo mật Firestore cho StudyMate.
+// Dán toàn bộ file này vào Firebase Console > Firestore Database > Rules > Publish.
+// Nguyên tắc: mỗi người chỉ đọc/ghi dữ liệu có userId của chính mình.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    // Khi tạo mới: userId trong dữ liệu phải là của người tạo
+    function createsOwn() {
+      return signedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // Dữ liệu cá nhân: courses, sessions, sessionChanges, notes, studySets, notifications
+    match /courses/{id} {
+      allow read, update, delete: if isOwner(resource.data.userId);
+      allow create: if createsOwn();
+    }
+    match /sessions/{id} {
+      allow read, update, delete: if isOwner(resource.data.userId);
+      allow create: if createsOwn();
+    }
+    match /sessionChanges/{id} {
+      allow read, update, delete: if isOwner(resource.data.userId);
+      allow create: if createsOwn();
+    }
+    match /notes/{id} {
+      allow read, update, delete: if isOwner(resource.data.userId);
+      allow create: if createsOwn();
+    }
+    match /studySets/{id} {
+      allow read, update, delete: if isOwner(resource.data.userId);
+      allow create: if createsOwn();
+    }
+    match /notifications/{id} {
+      allow read, update, delete: if isOwner(resource.data.userId);
+      allow create: if createsOwn();
+    }
+
+    // Deadline: chủ sở hữu, hoặc người được giao trong nhóm
+    match /tasks/{id} {
+      allow read, update: if isOwner(resource.data.userId)
+        || (signedIn() && resource.data.get('assigneeId', '') == request.auth.uid);
+      allow delete: if isOwner(resource.data.userId);
+      allow create: if createsOwn();
+    }
+
+    // Nhóm học (P2)
+    match /groups/{groupId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn() && request.auth.uid in resource.data.memberIds;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /messages/{id} {
+      allow read: if signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/groups/$(resource.data.groupId)).data.memberIds;
+      allow create: if signedIn()
+        && request.resource.data.senderId == request.auth.uid
+        && request.auth.uid in get(/databases/$(database)/documents/groups/$(request.resource.data.groupId)).data.memberIds;
+    }
+  }
+}
