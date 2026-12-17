@@ -38,6 +38,7 @@ export default function CoursesPage() {
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [addingSessionFor, setAddingSessionFor] = useState<string | null>(null);
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
 
   const sortedCourses = useMemo(
     () => [...courses.items].sort((a, b) => a.name.localeCompare(b.name, "vi")),
@@ -153,27 +154,55 @@ export default function CoursesPage() {
 
               {/* Các buổi học lặp hằng tuần */}
               <ul className="mt-3 divide-y divide-gray-100 text-sm">
-                {list.map((s) => (
-                  <li key={s.id} className="flex items-center justify-between gap-3 py-2">
-                    <span>
-                      <b>{DAY_NAMES[s.dayOfWeek]}</b> · {s.startTime}–{s.endTime}
-                      {s.room && ` · ${s.room}`}
-                      <span className="block text-xs text-gray-500">
-                        {formatDate(s.startDate)} – {formatDate(s.endDate)}
+                {list.map((s) =>
+                  editingSessionId === s.id ? (
+                    <li key={s.id} className="py-2">
+                      <SessionForm
+                        uid={uid}
+                        courseId={course.id}
+                        session={s}
+                        onDone={() => setEditingSessionId(null)}
+                      />
+                    </li>
+                  ) : (
+                    <li key={s.id} className="flex items-center justify-between gap-3 py-2">
+                      <span>
+                        <b>{DAY_NAMES[s.dayOfWeek]}</b> · {s.startTime}–{s.endTime}
+                        {s.room && ` · ${s.room}`}
+                        <span className="block text-xs text-gray-500">
+                          {formatDate(s.startDate)} – {formatDate(s.endDate)}
+                        </span>
                       </span>
-                    </span>
-                    <button className="text-xs text-gray-400 hover:text-red-600" onClick={() => deleteSession(s)}>
-                      Xóa
-                    </button>
-                  </li>
-                ))}
+                      <span className="flex shrink-0 gap-3">
+                        <button
+                          className="text-xs text-gray-500 hover:text-blue-600"
+                          onClick={() => {
+                            setEditingSessionId(s.id);
+                            setAddingSessionFor(null);
+                          }}
+                        >
+                          Sửa
+                        </button>
+                        <button className="text-xs text-gray-400 hover:text-red-600" onClick={() => deleteSession(s)}>
+                          Xóa
+                        </button>
+                      </span>
+                    </li>
+                  ),
+                )}
                 {list.length === 0 && <li className="py-2 text-gray-400">Chưa có buổi học nào</li>}
               </ul>
 
               {addingSessionFor === course.id ? (
                 <SessionForm uid={uid} courseId={course.id} onDone={() => setAddingSessionFor(null)} />
               ) : (
-                <button className={`${btn.link} mt-2`} onClick={() => setAddingSessionFor(course.id)}>
+                <button
+                  className={`${btn.link} mt-2`}
+                  onClick={() => {
+                    setAddingSessionFor(course.id);
+                    setEditingSessionId(null);
+                  }}
+                >
                   + Thêm buổi học
                 </button>
               )}
